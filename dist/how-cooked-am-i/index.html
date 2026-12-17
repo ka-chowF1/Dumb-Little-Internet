@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Cooked Am I?</title>
+  <meta name="description" content="Exam coming up? Three questions and we’ll tell you exactly how cooked you are, from chillin to deep fried.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B3%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { color-scheme: light; --ink:#2a2118; --muted:#6f6357; --paper:#fffaf0; --wash:#2a1d14; --accent:#d9480f; --line:#e8dcc9; --c1:#2fae87; --c2:#e9b300; --c3:#f0662a; --c4:#7a1f12; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:var(--wash); color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(100% - 32px, 760px); margin:0 auto; padding:24px 0 40px; }
+    .card { position:relative; background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:clamp(20px,5vw,38px); box-shadow:0 10px 30px #00000066; overflow:hidden; }
+    .card::before { content:""; position:absolute; inset:0 0 auto 0; height:10px; background:linear-gradient(90deg,var(--c1) 0 25%,var(--c2) 25% 50%,var(--c3) 50% 75%,var(--c4) 75%); }
+    .eyebrow { margin:6px 0 6px; color:var(--accent); font-size:.8rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(2rem,8vw,3.1rem); line-height:1.05; letter-spacing:-.045em; }
+    .intro { margin:0 0 24px; color:#514b45; line-height:1.55; font-size:1.05rem; }
+    .step-label { margin:0 0 4px; color:var(--muted); font-size:.75rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    h2 { margin:0 0 14px; font-size:1.3rem; line-height:1.25; }
+    h2:focus { outline:none; }
+    .screen { margin-top:20px; }
+    .screen[hidden] { display:none; }
+    .bar { height:6px; border-radius:99px; background:var(--line); margin:0 0 18px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:var(--accent); width:0; transition:width .25s; }
+    .choices { display:grid; gap:10px; }
+    .opt { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:60px; padding:12px 16px; border:2px solid var(--line); border-radius:15px; background:#fff; color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color .15s, background .15s, transform .15s; }
+    .opt:hover { border-color:var(--accent); background:#fff4ec; transform:translateY(-1px); }
+    .opt b { font-size:1.1rem; }
+    .opt small { color:var(--muted); font-size:.85rem; text-align:right; }
+    .opt:focus-visible, button:focus-visible, a:focus-visible { outline:3px solid #075fc7; outline-offset:3px; }
+    .primary { display:inline-flex; align-items:center; gap:8px; padding:14px 26px; border:2px solid #22221f; border-radius:999px; background:var(--accent); color:#fff; font:700 1.05rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif; cursor:pointer; box-shadow:0 3px 0 #22221f; }
+    .primary:hover { background:#ec5a1c; }
+    .actions { margin-top:6px; text-align:center; }
+    .loading { text-align:center; padding:14px 0 6px; }
+    .therm { width:60px; height:96px; margin:0 auto 10px; }
+    .mercury { transform-origin:30px 70px; animation:rise 1.1s ease-in-out infinite alternate; }
+    @keyframes rise { from { transform:scaleY(.35); } to { transform:scaleY(1); } }
+    .dots::after { content:""; animation:dots 1.2s steps(4) infinite; }
+    @keyframes dots { 0% { content:""; } 25% { content:"."; } 50% { content:".."; } 75% { content:"..."; } }
+    .muted { color:var(--muted); }
+    .result .you { margin:0 0 14px; color:var(--muted); font-size:.9rem; }
+    .verdict { margin:0 0 6px; font-size:clamp(2.2rem,10vw,3.4rem); line-height:1; letter-spacing:-.05em; font-weight:900; }
+    .verdict-line { margin:0 0 18px; font-size:1.1rem; font-weight:700; }
+    .meter { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:0 0 6px; }
+    .meter span { height:14px; border-radius:99px; background:var(--line); }
+    .meter span.on { background:var(--tone); }
+    .meter-labels { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:0 0 20px; font-size:.68rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); text-align:center; }
+    .meter-labels .on { color:var(--ink); }
+    .note { margin:0 0 14px; padding:15px 17px; border-radius:14px; background:#f6efe2; border-left:5px solid var(--tone); line-height:1.5; }
+    .note h3 { margin:0 0 4px; font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+    .note p { margin:0; }
+    .footnote { margin:18px 0 0; color:var(--muted); font-size:.82rem; text-align:center; }
+    @media (max-width:420px) { .opt { padding:12px 13px; } .opt small { display:none; } }
+    @media (max-width:350px) { main { width:calc(100% - 20px); } .card { padding:18px 14px; } }
+    @media (prefers-reduced-motion:reduce) { .mercury, .dots::after { animation:none; } .opt, .bar i { transition:none; } }
+  </style>
+<style>body{padding-top:64px}.tdli-back{position:fixed;top:16px;left:16px;z-index:1000;display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border:2px solid #22221f;border-radius:999px;background:#fffaf0;color:#22221f;box-shadow:0 3px 0 #22221f;font:700 17px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}.tdli-back:hover{background:#eeff63}.tdli-back:focus-visible{outline:3px solid #075fc7;outline-offset:2px}</style>
+<script src="../assets/js/consent.js"></script>
+</head>
+<body>
+<a class="tdli-back" href="../index.html">← Dumb Little Internet</a>
+  <main>
+    <section class="card" aria-labelledby="page-title">
+      <p class="eyebrow">🍳 Exam season, diagnosed</p>
+      <h1 id="page-title">How cooked am I?</h1>
+
+      <section class="screen" id="s-start">
+        <p class="intro">Want to know how cooked you are? Three questions about your exam and we’ll tell you exactly where you stand, from chillin to deep fried.</p>
+        <div class="actions"><button class="primary" type="button" id="go">Determine my situation <span aria-hidden="true">→</span></button></div>
+      </section>
+
+      <section class="screen" id="s-q" hidden>
+        <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+        <p class="step-label" id="q-step"></p>
+        <h2 id="q-title" tabindex="-1"></h2>
+        <div class="choices" id="choices"></div>
+      </section>
+
+      <section class="screen loading" id="s-think" hidden aria-live="polite">
+        <svg class="therm" viewBox="0 0 60 96" aria-hidden="true"><rect x="22" y="6" width="16" height="64" rx="8" fill="#fff" stroke="#22221f" stroke-width="3"/><circle cx="30" cy="76" r="14" fill="#fff" stroke="#22221f" stroke-width="3"/><circle cx="30" cy="76" r="9" fill="#d9480f"/><rect class="mercury" x="27" y="16" width="6" height="56" rx="3" fill="#d9480f"/></svg>
+        <h2 id="think-title" tabindex="-1" style="margin-bottom:4px">Taking your temperature<span class="dots" aria-hidden="true"></span></h2>
+        <p class="muted" id="think-line">Preheating the oven.</p>
+      </section>
+
+      <section class="screen result" id="s-result" hidden style="--tone:var(--c1)">
+        <p class="step-label">The verdict</p>
+        <p class="you" id="you"></p>
+        <p class="verdict" id="verdict" tabindex="-1"></p>
+        <p class="verdict-line" id="verdict-line"></p>
+        <div class="meter" id="meter" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="meter-labels" id="meter-labels" aria-hidden="true"><span>Chillin</span><span>Partially cooked</span><span>Really cooked</span><span>Deep fried</span></div>
+        <div class="note"><h3>What this means</h3><p id="meaning"></p></div>
+        <div class="note"><h3>What to do about it</h3><p id="advice"></p></div>
+        <div class="actions"><button class="primary" type="button" id="again">Check another exam <span aria-hidden="true">↻</span></button></div>
+      </section>
+
+      <p class="footnote" id="footnote">For entertainment only. Please do not rely on this to plan your grades.</p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var QUESTIONS = [
+        { key: 'time', title: 'How long until your exam?', opts: [
+          { v: 0, label: '10 minutes', hint: 'It’s basically now' },
+          { v: 1, label: '1 hour', hint: 'Coffee, then panic' },
+          { v: 2.5, label: '12 hours', hint: 'There’s a night in there' },
+          { v: 3.5, label: '24 hours', hint: 'One full day' },
+          { v: 4.5, label: '2 days', hint: 'Look at you, planning ahead' } ] },
+        { key: 'know', title: 'How well do you know the material?', opts: [
+          { v: 7, label: 'Expert', hint: 'I could teach the class' },
+          { v: 3.5, label: 'Intermediate', hint: 'I’ve seen most of it before' },
+          { v: 0, label: 'No clue', hint: 'What class is this?' } ] },
+        { key: 'grade', title: 'What grade do you want?', opts: [
+          { v: 9, label: 'A', hint: 'Straight to the top' },
+          { v: 7, label: 'B', hint: 'Respectable' },
+          { v: 5, label: 'C', hint: 'C’s get degrees' },
+          { v: 3, label: 'D', hint: 'Just let me pass' } ] }
+      ];
+      // How cooked = the grade you want minus how prepared you are.
+      // prepared = what you know + what the clock still lets you learn. Lower is better.
+      var OUTCOMES = [
+        { name: 'Chillin', tone: 'var(--c1)', line: 'Go ahead and put your feet up.',
+          meaning: 'You’re so chillin.',
+          advice: 'Touch grass. Maybe skim your notes.' },
+        { name: 'Partially cooked', tone: 'var(--c2)', line: 'Golden on one side. Raw on the other.',
+          meaning: 'Not done, but not dead.',
+          advice: 'Lock in. Hit the shaky topics only.' },
+        { name: 'Really cooked', tone: 'var(--c3)', line: 'We can smell it from here.',
+          meaning: 'Ngl, it’s looking rough.',
+          advice: 'Triage hard. Grab the easy marks first.' },
+        { name: 'Deep fried', tone: 'var(--c4)', line: 'Crispy. Golden. Gone.',
+          meaning: 'Yeah, it’s over for you.',
+          advice: 'Consult the other options before your brain. The answer is always C. Pray.' }
+      ];
+      var THINK = ['Preheating the oven.', 'Checking your notes. Or the lack of them.', 'Consulting the thermometer.', 'Asking the exam how it feels.'];
+      var $ = function (id) { return document.getElementById(id); };
+      var screens = ['s-start','s-q','s-think','s-result'];
+      var answers = [], step = 0, timer = null, tick = null;
+
+      function show(id) { screens.forEach(function (s) { $(s).hidden = (s !== id); }); }
+      function level(time, know, grade) {
+        var gap = grade - (know + time);
+        return gap <= 0 ? 0 : gap <= 2.5 ? 1 : gap <= 5 ? 2 : 3;
+      }
+      function ask() {
+        var q = QUESTIONS[step];
+        $('q-step').textContent = 'Question ' + (step + 1) + ' of ' + QUESTIONS.length;
+        $('bar').style.width = (step / QUESTIONS.length * 100) + '%';
+        $('q-title').textContent = q.title;
+        var box = $('choices'); box.innerHTML = '';
+        q.opts.forEach(function (o) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'opt';
+          b.innerHTML = '<b></b><small></small>';
+          b.firstChild.textContent = o.label; b.lastChild.textContent = o.hint;
+          b.addEventListener('click', function () { answers.push(o); step++; step < QUESTIONS.length ? ask() : think(); });
+          box.appendChild(b);
+        });
+        show('s-q'); $('q-title').focus({ preventScroll: true });
+      }
+      function think() {
+        $('bar').style.width = '100%';
+        show('s-think'); $('think-title').focus({ preventScroll: true });
+        var i = 0; $('think-line').textContent = THINK[0];
+        tick = setInterval(function () { i = (i + 1) % THINK.length; $('think-line').textContent = THINK[i]; }, 1200);
+        timer = setTimeout(function () { clearInterval(tick); result(); }, 4800);
+      }
+      function result() {
+        var lv = level(answers[0].v, answers[1].v, answers[2].v), o = OUTCOMES[lv];
+        $('s-result').style.setProperty('--tone', o.tone);
+        $('you').textContent = 'Exam in ' + answers[0].label.toLowerCase() + ' · Knowledge: ' + answers[1].label.toLowerCase() + ' · Aiming for ' + (answers[2].label === 'A' ? 'an A' : 'a ' + answers[2].label);
+        $('verdict').textContent = o.name + '.';
+        $('verdict').style.color = lv === 0 ? '#1d7d5f' : lv === 1 ? '#a87f00' : o.tone;
+        $('verdict-line').textContent = o.line;
+        $('meaning').textContent = o.meaning; $('advice').textContent = o.advice;
+        Array.prototype.forEach.call($('meter').children, function (s, i) { s.className = i <= lv ? 'on' : ''; });
+        Array.prototype.forEach.call($('meter-labels').children, function (s, i) { s.className = i === lv ? 'on' : ''; });
+        window.tdliCooked = { level: lv, name: o.name };
+        show('s-result'); $('verdict').focus({ preventScroll: true });
+      }
+      function reset() { clearTimeout(timer); clearInterval(tick); answers = []; step = 0; show('s-start'); $('go').focus({ preventScroll: true }); }
+      $('go').addEventListener('click', ask);
+      $('again').addEventListener('click', reset);
+      window.tdliLevel = level;
+      window.tdliCookedPayload = function () {
+        if ($('s-result').hidden) return 'Find out how cooked you are first!';
+        var r = window.tdliCooked;
+        return { title: 'How cooked am I?', text: 'Exam in ' + answers[0].label.toLowerCase() + ', ' + answers[1].label.toLowerCase() + ' knowledge, aiming for ' + (answers[2].label === 'A' ? 'an A' : 'a ' + answers[2].label) + ': I am ' + r.name.toUpperCase() + '. How cooked are you?' };
+      };
+    })();
+  </script>
+<script src="../assets/js/share.js"></script>
+<script>
+tdliShareRow({ anchor: document.querySelector('section.card'), vars: {bg:'#f0662a',fg:'#1a0f08',sh:'#1a0f08',st:'#1a0f08'}, getPayload: function () { return window.tdliCookedPayload(); } });
+</script>
+<script src="../assets/js/more-games.js"></script>
+<script>
+tdliMoreGames({ current: "how-cooked-am-i", gap: [104, 80], theme: {"label": "#ffb36b", "ink": "#fff3e6", "card": "#3a2a1f", "border": "rgba(255,255,255,.2)", "muted": "#c9b7a6"} });
+</script>
+</body>
+</html>

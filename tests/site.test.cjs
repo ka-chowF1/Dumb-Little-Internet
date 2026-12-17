@@ -4,10 +4,10 @@ const fs=require('node:fs');
 const path=require('node:path');
 
 const root=path.join(__dirname,'..','dist');
-const games=['67-calculator','excuse-generator','rock-paper-scissors','wordle-for-dummies','fortune-cookie','iq-test','horoscope','sorting-hat','to-do-tabloid','dog-time-converter','christmas-wish-list'];
+const games=['67-calculator','excuse-generator','rock-paper-scissors','wordle-for-dummies','fortune-cookie','iq-test','horoscope','sorting-hat','to-do-tabloid','how-cooked-am-i','christmas-wish-list','should-i-buy-it'];
 const pages=[path.join(root,'index.html'),...games.map(g=>path.join(root,g,'index.html'))];
 
-test('dashboard and all 11 game pages exist',()=>{
+test('dashboard and all 12 game pages exist',()=>{
  for(const page of pages) assert.ok(fs.existsSync(page),path.relative(root,page));
 });
 

@@ -5,7 +5,7 @@
    Payload: { text, url?, title?, makeFile?: () => Promise<File> } */
 (function () {
   var LIVE = 'https://dumbnet.games/';
-  var GAMES = ['67-calculator','excuse-generator','rock-paper-scissors','wordle-for-dummies','fortune-cookie','iq-test','horoscope','sorting-hat','to-do-tabloid','dog-time-converter','christmas-wish-list'];
+  var GAMES = ['67-calculator','excuse-generator','rock-paper-scissors','wordle-for-dummies','fortune-cookie','iq-test','horoscope','sorting-hat','to-do-tabloid','how-cooked-am-i','christmas-wish-list','should-i-buy-it'];
 
   // Shared links always point at the live site, whichever address the visitor is on right now.
   function pageUrl() {

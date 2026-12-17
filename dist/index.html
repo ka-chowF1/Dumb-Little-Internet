@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Dumb Little Internet</title>
-<meta name="description" content="Eleven tiny games. Spin the wheel or pick your own.">
+<meta name="description" content="Twelve tiny games. Spin the wheel or pick your own.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23eeff63' stroke='%2322221f' stroke-width='4'/%3E%3Ccircle cx='36' cy='42' r='5' fill='%2322221f'/%3E%3Ccircle cx='64' cy='42' r='5' fill='%2322221f'/%3E%3Cpath d='M30 60Q50 80 70 60' fill='none' stroke='%2322221f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -521,10 +521,10 @@
   .games .chapter-figure { grid-column: auto; margin-top: auto; justify-content: center; min-height: 0; }
   .games .chapter-figure > [data-ui] { font-size: clamp(10.5px, 1.02vw, 15px); }
   .games .chapter-figure > .cookie { font-size: clamp(10.5px, 1.02vw, 15px); }
-  .games .chapter:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
-  .games .chapter:last-child .chapter-copy { flex: 1 1 50%; }
-  .games .chapter:last-child .chapter-figure { flex: 1 1 50%; margin-top: 0; }
-  .games .chapter:last-child .chapter-figure > [data-ui] { font-size: clamp(12px, 1.3vw, 19px); }
+  .games .chapter:last-child:nth-child(even) { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+  .games .chapter:last-child:nth-child(even) .chapter-copy { flex: 1 1 50%; }
+  .games .chapter:last-child:nth-child(even) .chapter-figure { flex: 1 1 50%; margin-top: 0; }
+  .games .chapter:last-child:nth-child(even) .chapter-figure > [data-ui] { font-size: clamp(12px, 1.3vw, 19px); }
 
   .k.g { background: linear-gradient(180deg, color-mix(in srgb, var(--kc, #ece9e1) 88%, #fff), var(--kc, #ece9e1)); border-color: color-mix(in srgb, var(--kc, #ece9e1) 70%, #fff); color: var(--kt, #1a1d1e); box-shadow: 0 3px 0 color-mix(in srgb, var(--kc, #ece9e1) 45%, #000), 0 6px 14px rgba(0,0,0,.35); }
   .k.g .n { color: inherit; opacity: .6; }
@@ -533,9 +533,9 @@
 
   @media (max-width: 860px) {
     .games { grid-template-columns: 1fr; }
-    .games .chapter:last-child { flex-direction: column; align-items: stretch; }
+    .games .chapter:last-child:nth-child(even) { flex-direction: column; align-items: stretch; }
     .games .chapter-figure > [data-ui], .games .chapter-figure > .cookie { font-size: clamp(12px, 3.6vw, 16px); }
-    .games .chapter:last-child .chapter-figure > [data-ui] { font-size: clamp(12px, 3.6vw, 16px); }
+    .games .chapter:last-child:nth-child(even) .chapter-figure > [data-ui] { font-size: clamp(12px, 3.6vw, 16px); }
   }
 
   /* ---- Tell a friend ---- */
@@ -585,7 +585,7 @@
     .games .chapter .lead { font-size: clamp(1.05rem, 1.6875vw, 1.3rem); }
     .games .chapter-figure > [data-ui] { font-size: clamp(10.5px, 1.275vw, 15px); }
     .games .chapter-figure > .cookie { font-size: clamp(10.5px, 1.275vw, 15px); }
-    .games .chapter:last-child .chapter-figure > [data-ui] { font-size: clamp(12px, 1.625vw, 19px); }
+    .games .chapter:last-child:nth-child(even) .chapter-figure > [data-ui] { font-size: clamp(12px, 1.625vw, 19px); }
     .games-head { padding: clamp(4rem, 10vw, 7rem) var(--margin) clamp(1.5rem, 3.75vw, 2.5rem); }
     .games-head h2 { font-size: clamp(2.6rem, 7.5vw, 6rem); }
     .games-head p { font-size: clamp(1.125rem, 1rem + 0.625vw, 1.375rem); }
@@ -615,7 +615,7 @@
     </div>
 
     <div class="copy">
-      <p class="eyebrow">Eleven tiny games</p>
+      <p class="eyebrow">Twelve tiny games</p>
       <h1>Time to kill?<br>Play a game!</h1>
       <p class="lede">Spin the wheel and let the internet decide, or pick your own.</p>
       <div class="actions">
@@ -629,7 +629,7 @@
     </div>
 
     <div class="wheel-wrap">
-      <svg class="wheel" id="wheel" viewBox="0 0 620 720" role="img" aria-label="A wheel with eleven games. Press Spin to pick one.">
+      <svg class="wheel" id="wheel" viewBox="0 0 620 720" role="img" aria-label="A wheel with twelve games. Press Spin to pick one.">
         <defs>
           <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stop-color="#fff" stop-opacity="0"/>
@@ -713,12 +713,13 @@
 
       <div class="kb-row">
         <span class="k" aria-hidden="true" style="--n:1.75">Caps</span>
-        <a class="k g" style="--n:2;--kc:#ece9e1;--kt:#1a1d1e" href="#horoscope"><span class="n">07</span><span class="t">Horoscope</span></a>
-        <a class="k g" style="--n:2;--kc:#5342df;--kt:#ffffff" href="#sorting-hat"><span class="n">08</span><span class="t">Sorting Hat</span></a>
-        <a class="k g" style="--n:2;--kc:#ece9e1;--kt:#1a1d1e" href="#to-do-tabloid"><span class="n">09</span><span class="t">To-Do Tabloid</span></a>
-        <a class="k g" style="--n:2;--kc:#eeff63;--kt:#1a1d1e" href="#dog-time-converter"><span class="n">10</span><span class="t">Dog Time Converter</span></a>
-        <a class="k g" style="--n:2;--kc:#c9bfff;--kt:#1a1d1e" href="#christmas-wish-list"><span class="n">11</span><span class="t">Christmas Wish List</span></a>
-        <span class="k" aria-hidden="true" style="--n:3.25">Enter</span>
+        <a class="k g" style="--n:1.8;--kc:#ece9e1;--kt:#1a1d1e" href="#horoscope"><span class="n">07</span><span class="t">Horoscope</span></a>
+        <a class="k g" style="--n:1.8;--kc:#5342df;--kt:#ffffff" href="#sorting-hat"><span class="n">08</span><span class="t">Sorting Hat</span></a>
+        <a class="k g" style="--n:1.8;--kc:#ece9e1;--kt:#1a1d1e" href="#to-do-tabloid"><span class="n">09</span><span class="t">To-Do Tabloid</span></a>
+        <a class="k g" style="--n:1.8;--kc:#eeff63;--kt:#1a1d1e" href="#how-cooked-am-i"><span class="n">10</span><span class="t">How Cooked Am I?</span></a>
+        <a class="k g" style="--n:1.8;--kc:#c9bfff;--kt:#1a1d1e" href="#christmas-wish-list"><span class="n">11</span><span class="t">Christmas Wish List</span></a>
+        <a class="k g" style="--n:1.8;--kc:#f2a44b;--kt:#1a1d1e" href="#should-i-buy-it"><span class="n">12</span><span class="t">Should I Buy It?</span></a>
+        <span class="k" aria-hidden="true" style="--n:2.45">Enter</span>
       </div>
 
       <div class="kb-row">
@@ -739,7 +740,7 @@
 
   <!-- ============ THE GAMES ============ -->
   <div class="games" id="games">
-    <div class="games-head"><h2>The games</h2><p>Eleven tiny games. All good fun.</p></div>
+    <div class="games-head"><h2>The games</h2><p>Twelve tiny games. All good fun.</p></div>
 <!-- 67 CALCULATOR -->
 <section class="chapter ch-ink" id="calculator" aria-labelledby="t-calc">
   <div class="chapter-copy">
@@ -913,19 +914,19 @@
   </figure>
 </section>
 
-<!-- DOG TIME CONVERTER -->
-<section class="chapter ch-yellow" id="dog-time-converter" aria-labelledby="t-dog">
+<!-- HOW COOKED AM I -->
+<section class="chapter ch-yellow" id="how-cooked-am-i" aria-labelledby="t-cooked">
   <div class="chapter-copy">
-    <h2 id="t-dog"><small>10</small>Dog Time Converter</h2>
-    <p class="lead">Your five-minute errand was a whole saga to the dog.</p>
-    <p class="body">Tell it how long you were away. It tells you how long that felt to someone waiting by the door.</p>
-    <a class="button" href="dog-time-converter/index.html" target="_blank" rel="noopener">Convert my time</a>
+    <h2 id="t-cooked"><small>10</small>How Cooked Am I?</h2>
+    <p class="lead">Exam coming up? Find out how cooked you are.</p>
+    <p class="body">Answer three questions about your time, your knowledge and the grade you want. Get a verdict from chillin to deep fried.</p>
+    <a class="button" href="how-cooked-am-i/index.html" target="_blank" rel="noopener">Check my situation</a>
   </div>
-  <figure class="chapter-figure fig-dog">
+  <figure class="chapter-figure fig-cooked">
     <div class="ask ask-paper" data-ui>
-      <p class="ask-count">How long were you away?</p>
-      <p class="ask-q">5 minutes away</p>
-      <p class="ask-note">Pick a time. Get the dog’s version.</p>
+      <p class="ask-count">How long until your exam?</p>
+      <p class="ask-q">10 minutes.</p>
+      <p class="ask-note">Brace yourself. Get a verdict.</p>
     </div>
   </figure>
 </section>
@@ -943,6 +944,23 @@
       <p class="ask-count">Do you believe in Santa?</p>
       <p class="ask-q">Say yes, obviously.</p>
       <p class="ask-note">The elves will brainstorm the rest.</p>
+    </div>
+  </figure>
+</section>
+
+<!-- SHOULD I BUY IT -->
+<section class="chapter ch-orange" id="should-i-buy-it" aria-labelledby="t-buy">
+  <div class="chapter-copy">
+    <h2 id="t-buy"><small>12</small>Should I Buy It?</h2>
+    <p class="lead">Not sure about a purchase? Let us decide.</p>
+    <p class="body">Tell it what you want and what it costs, answer three honest questions, and get a firm verdict.</p>
+    <a class="button" href="should-i-buy-it/index.html" target="_blank" rel="noopener">Get a verdict</a>
+  </div>
+  <figure class="chapter-figure fig-buy">
+    <div class="ask" data-ui>
+      <p class="ask-count">What do you want to buy?</p>
+      <p class="ask-q">Be honest.</p>
+      <p class="ask-note">Add the price. Get a firm answer.</p>
     </div>
   </figure>
 </section>
@@ -1003,8 +1021,9 @@
     { name: 'Horoscope',             lines: ['Horoscope'],               href: 'horoscope/index.html' },
     { name: 'Sorting Hat',           lines: ['Sorting', 'Hat'],          href: 'sorting-hat/index.html' },
     { name: 'To-Do Tabloid',         lines: ['To-Do', 'Tabloid'],        href: 'to-do-tabloid/index.html' },
-    { name: 'Dog Time Converter',    lines: ['Dog Time', 'Converter'],   href: 'dog-time-converter/index.html' },
-    { name: 'Christmas Wish List', lines: ['Christmas', 'Wish List'], href: 'christmas-wish-list/index.html' }
+    { name: 'How Cooked Am I?',      lines: ['How Cooked', 'Am I?'],     href: 'how-cooked-am-i/index.html' },
+    { name: 'Christmas Wish List',   lines: ['Christmas', 'Wish List'],  href: 'christmas-wish-list/index.html' },
+    { name: 'Should I Buy It?',      lines: ['Should I', 'Buy It?'],     href: 'should-i-buy-it/index.html' }
   ];
 
   var NS = 'http://www.w3.org/2000/svg';
@@ -1195,7 +1214,7 @@
 
 <script src="assets/js/share.js"></script>
 <script>
-tdliShare(document.getElementById('tell-btn'), function () { return { text: 'Time to kill? Eleven tiny games, all good fun:' }; }, document.getElementById('tell-toast'));
+tdliShare(document.getElementById('tell-btn'), function () { return { text: 'Time to kill? Twelve tiny games, all good fun:' }; }, document.getElementById('tell-toast'));
 </script>
 </body>
 </html>

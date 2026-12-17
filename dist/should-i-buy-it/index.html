@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Should I Buy It?</title>
+  <meta name="description" content="Can’t decide whether to buy it? Tell us the item, the price and your situation, and get a firm answer.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { color-scheme: light; --ink:#1d2433; --muted:#667085; --paper:#fffaf0; --wash:#14213d; --accent:#946000; --gold:#fca311; --line:#e8dfcc; --buy:#1d9a6c; --wait:#e9a800; --no:#d62828; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:var(--wash); color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(100% - 32px, 760px); margin:0 auto; padding:24px 0 40px; }
+    .card { position:relative; background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:clamp(20px,5vw,38px); box-shadow:0 10px 30px #00000066; overflow:hidden; }
+    .card::before { content:""; position:absolute; inset:0 0 auto 0; height:10px; background:repeating-linear-gradient(90deg,var(--gold) 0 18px,var(--wash) 18px 26px); }
+    .eyebrow { margin:6px 0 6px; color:var(--accent); font-size:.8rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(2rem,8vw,3.1rem); line-height:1.05; letter-spacing:-.045em; }
+    .intro { margin:0 0 24px; color:#4a5160; line-height:1.55; font-size:1.05rem; }
+    .step-label { margin:0 0 4px; color:var(--muted); font-size:.75rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    h2 { margin:0 0 14px; font-size:1.3rem; line-height:1.25; }
+    h2:focus { outline:none; }
+    .screen { margin-top:20px; }
+    .screen[hidden] { display:none; }
+    .bar { height:6px; border-radius:99px; background:var(--line); margin:0 0 18px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:var(--gold); width:0; transition:width .25s; }
+    .field { display:block; margin:0 0 16px; }
+    .field > span { display:block; margin:0 0 6px; font-weight:800; }
+    .field input { width:100%; min-height:56px; padding:12px 16px; border:2px solid var(--line); border-radius:15px; background:#fff; color:var(--ink); font:inherit; font-size:1.1rem; }
+    .field input:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px #fca31133; }
+    .money { position:relative; }
+    .money b { position:absolute; left:16px; top:50%; transform:translateY(-50%); font-size:1.1rem; color:var(--muted); }
+    .money input { padding-left:34px; }
+    .error { min-height:1.3em; margin:0 0 10px; color:var(--no); font-weight:700; font-size:.95rem; }
+    .choices { display:grid; gap:10px; }
+    .opt { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:60px; padding:12px 16px; border:2px solid var(--line); border-radius:15px; background:#fff; color:var(--ink); font:inherit; text-align:left; cursor:pointer; transition:border-color .15s, background .15s, transform .15s; }
+    .opt:hover { border-color:var(--gold); background:#fff8e8; transform:translateY(-1px); }
+    .opt b { font-size:1.1rem; }
+    .opt small { color:var(--muted); font-size:.85rem; text-align:right; }
+    .opt:focus-visible, button:focus-visible, a:focus-visible { outline:3px solid #075fc7; outline-offset:3px; }
+    .primary { display:inline-flex; align-items:center; gap:8px; padding:14px 26px; border:2px solid #22221f; border-radius:999px; background:var(--gold); color:#1d2433; font:700 1.05rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif; cursor:pointer; box-shadow:0 3px 0 #22221f; }
+    .primary:hover { background:#ffb23d; }
+    .actions { margin-top:6px; text-align:center; }
+    .loading { text-align:center; padding:14px 0 6px; }
+    .muted { color:var(--muted); }
+    .coin { width:76px; height:76px; margin:0 auto 10px; animation:flip 1s linear infinite; }
+    @keyframes flip { 0% { transform:rotateY(0); } 100% { transform:rotateY(360deg); } }
+    .dots::after { content:""; animation:dots 1.2s steps(4) infinite; }
+    @keyframes dots { 0% { content:""; } 25% { content:"."; } 50% { content:".."; } 75% { content:"..."; } }
+    .result .you { margin:0 0 4px; font-weight:800; font-size:1.05rem; overflow-wrap:anywhere; }
+    .result .facts { margin:0 0 14px; color:var(--muted); font-size:.9rem; line-height:1.4; }
+    .verdict { margin:0 0 6px; font-size:clamp(2.4rem,11vw,3.6rem); line-height:1; letter-spacing:-.05em; font-weight:900; color:var(--tone); }
+    .verdict-line { margin:0 0 16px; font-size:1.1rem; font-weight:700; }
+    .note { margin:0 0 14px; padding:15px 17px; border-radius:14px; background:#f6efe2; border-left:5px solid var(--tone); line-height:1.5; }
+    .note h3 { margin:0 0 4px; font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+    .note p { margin:0; }
+    .footnote { margin:18px 0 0; color:var(--muted); font-size:.82rem; text-align:center; }
+    @media (max-width:420px) { .opt { padding:12px 13px; } .opt small { display:none; } }
+    @media (max-width:350px) { main { width:calc(100% - 20px); } .card { padding:18px 14px; } }
+    @media (prefers-reduced-motion:reduce) { .coin, .dots::after { animation:none; } .opt, .bar i { transition:none; } }
+  </style>
+<style>body{padding-top:64px}.tdli-back{position:fixed;top:16px;left:16px;z-index:1000;display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border:2px solid #22221f;border-radius:999px;background:#fffaf0;color:#22221f;box-shadow:0 3px 0 #22221f;font:700 17px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}.tdli-back:hover{background:#eeff63}.tdli-back:focus-visible{outline:3px solid #075fc7;outline-offset:2px}</style>
+<script src="../assets/js/consent.js"></script>
+</head>
+<body>
+<a class="tdli-back" href="../index.html">← Dumb Little Internet</a>
+  <main>
+    <section class="card" aria-labelledby="page-title">
+      <p class="eyebrow">🛒 Retail therapy, supervised</p>
+      <h1 id="page-title">Should I buy it?</h1>
+
+      <section class="screen" id="s-item">
+        <p class="intro">Eyeing something you’re not sure about? Tell us what it is and what it costs. We’ll make the call so you don’t have to.</p>
+        <form id="item-form" novalidate autocomplete="off">
+          <label class="field"><span>What do you want to buy?</span><input id="item" type="text" maxlength="60" placeholder="e.g. a very fancy keyboard" required></label>
+          <label class="field"><span>How much does it cost?</span><span class="money"><b aria-hidden="true">$</b><input id="price" type="text" inputmode="decimal" placeholder="120" aria-describedby="err" required></span></label>
+          <p class="error" id="err" role="alert"></p>
+          <div class="actions"><button class="primary" type="submit">Next <span aria-hidden="true">→</span></button></div>
+        </form>
+      </section>
+
+      <section class="screen" id="s-q" hidden>
+        <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+        <p class="step-label" id="q-step"></p>
+        <h2 id="q-title" tabindex="-1"></h2>
+        <div class="choices" id="choices"></div>
+      </section>
+
+      <section class="screen loading" id="s-think" hidden aria-live="polite">
+        <svg class="coin" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="33" fill="#fca311" stroke="#22221f" stroke-width="3"/><circle cx="38" cy="38" r="25" fill="none" stroke="#22221f" stroke-width="2" stroke-dasharray="3 4"/><text x="38" y="50" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="34" fill="#22221f">$</text></svg>
+        <h2 id="think-title" tabindex="-1" style="margin-bottom:4px">Running the numbers<span class="dots" aria-hidden="true"></span></h2>
+        <p class="muted" id="think-line">Checking your bank account. Gently.</p>
+      </section>
+
+      <section class="screen result" id="s-result" hidden style="--tone:var(--buy)">
+        <p class="step-label">The verdict</p>
+        <p class="you" id="you"></p>
+        <p class="facts" id="facts"></p>
+        <p class="verdict" id="verdict" tabindex="-1"></p>
+        <p class="verdict-line" id="verdict-line"></p>
+        <div class="note"><h3>Why</h3><p id="why"></p></div>
+        <div class="note"><h3>Next move</h3><p id="move"></p></div>
+        <div class="actions"><button class="primary" type="button" id="again">Check another purchase <span aria-hidden="true">↻</span></button></div>
+      </section>
+
+      <p class="footnote">For entertainment only. This is not financial advice. Your wallet has the final say.</p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var PRICE_SCALE = 100;
+      var QUESTIONS = [
+        { key: 'want', title: 'How bad do you want it?', opts: [
+          { v: 3, label: 'Really want it', hint: 'I keep thinking about it' },
+          { v: 1.5, label: 'It would be nice', hint: 'A treat, basically' },
+          { v: 0, label: 'I could do without it', hint: 'Honestly, not that much' } ] },
+        { key: 'money', title: 'How are your finances? Be honest.', opts: [
+          { v: 0.4, k: 'ballin', label: 'I’m ballin', hint: 'Money is not a concern' },
+          { v: 0.9, k: 'chillin', label: 'I’m chillin', hint: 'Comfortable' },
+          { v: 1.6, k: 'alright', label: 'I’m alright', hint: 'Bills paid, not much spare' },
+          { v: 3, k: 'cooked', label: 'I’m cooked', hint: 'I check my balance through my fingers' } ] },
+        { key: 'need', title: 'Is it necessary?', opts: [
+          { v: 4, label: 'Life depends on it', hint: 'Not a figure of speech' },
+          { v: 2, label: 'I could use it bad', hint: 'It would really help' },
+          { v: 0, label: 'I could live without it', hint: 'Yeah, probably' } ] }
+      ];
+
+      /* THE DECISION
+         justification = want (0 / 1.5 / 3) + need (0 / 2)
+         burden        = how tight money is (0.4 / 0.9 / 1.6 / 3) x sqrt(price / $100)
+           so at exactly $100 the burden is the money number itself, cheaper items weigh less,
+           and expensive items weigh more, much more when you're not doing well.
+         margin = justification - burden
+         "Life depends on it" is always a buy. Want nothing and need nothing is never a buy.
+         margin >= 0.5 -> Buy it | margin >= -1 -> Sleep on it | otherwise -> Don't buy it */
+      function decide(want, need, money, price) {
+        if (need >= 4) return { verdict: 0, margin: 99 };
+        var justification = want + need;
+        if (justification === 0) return { verdict: 2, margin: -99 };
+        var margin = Math.round((justification - money * Math.sqrt(price / PRICE_SCALE)) * 100) / 100;
+        return { verdict: margin >= 0.5 ? 0 : margin >= -1 ? 1 : 2, margin: margin };
+      }
+
+      var VERDICTS = [
+        { name: 'Buy it.', tone: 'var(--buy)', color: '#14764f', line: 'Approved. Go forth and purchase.', move: 'Add to cart. Check out. Enjoy it.' },
+        { name: 'Sleep on it.', tone: 'var(--wait)', color: '#a87700', line: 'Not a yes. Not a no. A maybe.', move: 'Wait 24 hours. If you’re still obsessed tomorrow, buy it.' },
+        { name: 'Don’t buy it.', tone: 'var(--no)', color: '#c01f1f', line: 'Denied. Step away from the cart.', move: 'Close the tab. Back away slowly.' }
+      ];
+      // Hard-coded reasons: [verdict][finances: ballin, chillin, alright, cooked]
+      var WHY = [
+        ['Your wallet won’t even notice.', 'You can afford it and you clearly want it. Easy call.', 'It’s justified. Just don’t make a habit of it.', 'You need it, so fine. Ramen for a while.'],
+        ['You can afford it, but do you really care that much?', 'You’re comfortable, but this isn’t a slam dunk.', 'Your wallet is on the fence. So are we.', 'Your wallet is nervous. It wants a day to think.'],
+        ['You could afford it. You just have no good reason to.', 'You’re doing fine, but this isn’t worth it for you.', 'Money’s tight and the reason isn’t strong enough.', 'You’re cooked. Your wallet says absolutely not.']
+      ];
+      var NEED_WHY = 'Life depends on it, so this one isn’t up for debate.';
+      var NEED_WHY_COOKED = 'Life depends on it, so you buy it. Maybe call your bank first.';
+      var NOTHING_WHY = 'You don’t want it and you don’t need it. Why are we even here?';
+      var THINK = ['Checking your bank account. Gently.', 'Asking your wallet how it feels.', 'Comparing it to your rent.', 'Consulting the receipt gods.'];
+      var $ = function (id) { return document.getElementById(id); };
+      var screens = ['s-item','s-q','s-think','s-result'];
+      var item = '', price = 0, answers = [], step = 0, timer = null, tick = null;
+
+      function show(id) { screens.forEach(function (s) { $(s).hidden = (s !== id); }); }
+      function money(n) {
+        return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+      }
+      function parsePrice(raw) {
+        var c = String(raw).replace(/[\s$,]/g, '');
+        if (!/^(\d+\.?\d*|\.\d+)$/.test(c)) return NaN;
+        return Number(c);
+      }
+
+      $('item-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = $('item').value.trim(), p = parsePrice($('price').value);
+        if (!name) { $('err').textContent = 'Tell us what you want to buy.'; $('item').focus(); return; }
+        if (isNaN(p) || p <= 0) { $('err').textContent = 'Enter a price above $0, like 49.99.'; $('price').focus(); return; }
+        if (p > 100000000) { $('err').textContent = 'That’s not a purchase, that’s a country.'; $('price').focus(); return; }
+        $('err').textContent = ''; item = name; price = p; answers = []; step = 0; ask();
+      });
+      function ask() {
+        var q = QUESTIONS[step];
+        $('q-step').textContent = 'Question ' + (step + 1) + ' of ' + QUESTIONS.length;
+        $('bar').style.width = (step / QUESTIONS.length * 100) + '%';
+        $('q-title').textContent = q.title;
+        var box = $('choices'); box.innerHTML = '';
+        q.opts.forEach(function (o) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'opt'; b.innerHTML = '<b></b><small></small>';
+          b.firstChild.textContent = o.label; b.lastChild.textContent = o.hint;
+          b.addEventListener('click', function () { answers.push(o); step++; step < QUESTIONS.length ? ask() : think(); });
+          box.appendChild(b);
+        });
+        show('s-q'); $('q-title').focus({ preventScroll: true });
+      }
+      function think() {
+        $('bar').style.width = '100%';
+        show('s-think'); $('think-title').focus({ preventScroll: true });
+        var i = 0; $('think-line').textContent = THINK[0];
+        tick = setInterval(function () { i = (i + 1) % THINK.length; $('think-line').textContent = THINK[i]; }, 1200);
+        timer = setTimeout(function () { clearInterval(tick); result(); }, 4800);
+      }
+      function result() {
+        var w = answers[0], m = answers[1], n = answers[2];
+        var d = decide(w.v, n.v, m.v, price), v = VERDICTS[d.verdict];
+        var fi = ['ballin','chillin','alright','cooked'].indexOf(m.k);
+        var why = n.v >= 4 ? (m.k === 'cooked' ? NEED_WHY_COOKED : NEED_WHY) : (w.v + n.v === 0 ? NOTHING_WHY : WHY[d.verdict][fi]);
+        $('s-result').style.setProperty('--tone', v.tone);
+        $('you').textContent = item + ' for ' + money(price);
+        $('facts').textContent = 'Want: ' + w.label + ' · Finances: ' + m.label + ' · Necessity: ' + n.label;
+        $('verdict').textContent = v.name; $('verdict').style.color = v.color;
+        $('verdict-line').textContent = v.line;
+        $('why').textContent = why; $('move').textContent = v.move;
+        window.tdliBuyResult = { verdict: v.name };
+        show('s-result'); $('verdict').focus({ preventScroll: true });
+      }
+      function reset() { clearTimeout(timer); clearInterval(tick); answers = []; step = 0; $('item').value = ''; $('price').value = ''; $('err').textContent = ''; show('s-item'); $('item').focus({ preventScroll: true }); }
+      $('again').addEventListener('click', reset);
+      window.tdliDecide = decide;
+      window.tdliBuyPayload = function () {
+        if ($('s-result').hidden) return 'Find out if you should buy it first!';
+        return { title: 'Should I buy it?', text: 'I asked if I should buy ' + item + ' (' + money(price) + '). The verdict: ' + window.tdliBuyResult.verdict.toUpperCase() + ' Should you buy yours?' };
+      };
+    })();
+  </script>
+<script src="../assets/js/share.js"></script>
+<script>
+tdliShareRow({ anchor: document.querySelector('section.card'), vars: {bg:'#fca311',fg:'#14213d',sh:'#080f1e',st:'#080f1e'}, getPayload: function () { return window.tdliBuyPayload(); } });
+</script>
+<script src="../assets/js/more-games.js"></script>
+<script>
+tdliMoreGames({ current: "should-i-buy-it", gap: [104, 80], theme: {"label": "#fca311", "ink": "#fff6e6", "card": "#22345c", "border": "rgba(255,255,255,.22)", "muted": "#b5c0d6"} });
+</script>
+</body>
+</html>

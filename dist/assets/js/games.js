@@ -10,6 +10,7 @@ window.GAMES = [
   { id: 'sorting-hat',         name: 'The Sorting Hat',     url: 'sorting-hat/index.html' },
   { id: 'rock-paper-scissors', name: 'Rock Paper Scissors', url: 'rock-paper-scissors/index.html' },
   { id: 'to-do-tabloid',        name: 'To-Do Tabloid',       url: 'to-do-tabloid/index.html' },
-  { id: 'dog-time-converter',   name: 'Dog Time Converter',  url: 'dog-time-converter/index.html' },
+  { id: 'how-cooked-am-i',   name: 'How Cooked Am I?',  url: 'how-cooked-am-i/index.html' },
   { id: 'christmas-wish-list', name: 'Christmas Wish List', url: 'christmas-wish-list/index.html' },
+  { id: 'should-i-buy-it', name: 'Should I Buy It?', url: 'should-i-buy-it/index.html' },
 ];
