@@ -11,5 +11,5 @@ window.GAMES = [
   { id: 'rock-paper-scissors', name: 'Rock Paper Scissors', url: 'rock-paper-scissors/index.html' },
   { id: 'to-do-tabloid',        name: 'To-Do Tabloid',       url: 'to-do-tabloid/index.html' },
   { id: 'dog-time-converter',   name: 'Dog Time Converter',  url: 'dog-time-converter/index.html' },
-  { id: 'laundry-label-decoder', name: 'Laundry Label Decoder', url: 'laundry-label-decoder/index.html' },
+  { id: 'christmas-wish-list', name: 'Christmas Wish List', url: 'christmas-wish-list/index.html' },
 ];

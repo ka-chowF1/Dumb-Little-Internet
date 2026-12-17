@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 
 const root=path.join(__dirname,'..','dist');
-const games=['67-calculator','excuse-generator','rock-paper-scissors','wordle-for-dummies','fortune-cookie','iq-test','horoscope','sorting-hat','to-do-tabloid','dog-time-converter','laundry-label-decoder'];
+const games=['67-calculator','excuse-generator','rock-paper-scissors','wordle-for-dummies','fortune-cookie','iq-test','horoscope','sorting-hat','to-do-tabloid','dog-time-converter','christmas-wish-list'];
 const pages=[path.join(root,'index.html'),...games.map(g=>path.join(root,g,'index.html'))];
 
 test('dashboard and all 11 game pages exist',()=>{

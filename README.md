@@ -18,7 +18,7 @@ dist/                       the published site (served by GitHub Pages)
   sorting-hat/
   to-do-tabloid/
   dog-time-converter/
-  laundry-label-decoder/
+  christmas-wish-list/
 _source/<game>/             each game's README, package.json and tests (not published)
 tests/site.test.cjs         checks that every page exists and every link resolves
 ```

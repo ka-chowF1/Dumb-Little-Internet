@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christmas Wish List Generator</title>
+  <meta name="description" content="Can’t think of what to ask for this holiday season? The elves are here to help.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { color-scheme: light; --ink:#2a2420; --muted:#6f655d; --paper:#fffaf0; --wash:#1f4d3a; --red:#b3202a; --red-dark:#7d1119; --green:#1f4d3a; --gold:#f4d58d; --line:#e6dccb; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:var(--wash); color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(100% - 32px, 760px); margin:0 auto; padding:24px 0 40px; }
+    .card { position:relative; background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:clamp(20px,5vw,38px); box-shadow:0 10px 30px #0a1d1566; overflow:hidden; }
+    .card::before { content:""; position:absolute; inset:0 0 auto 0; height:10px; background:repeating-linear-gradient(135deg,var(--red) 0 16px,var(--paper) 16px 26px,var(--green) 26px 42px,var(--paper) 42px 52px); }
+    .eyebrow { margin:6px 0 6px; color:var(--red); font-size:.8rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(1.8rem,7vw,2.7rem); line-height:1.1; letter-spacing:-.04em; }
+    .intro { margin:12px 0 22px; color:#514b45; line-height:1.55; }
+    .step-label { margin:0 0 4px; color:var(--muted); font-size:.75rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    h2 { margin:0 0 14px; font-size:1.25rem; line-height:1.25; }
+    h2:focus { outline:none; }
+    .screen[hidden] { display:none; }
+    .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .age-pick { display:flex; flex-direction:column; gap:14px; align-items:center; }
+    select { width:100%; min-height:58px; padding:12px 44px 12px 16px; border:2px solid var(--line); border-radius:15px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%232a2420' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center; color:var(--ink); font:inherit; font-weight:700; font-size:1.1rem; appearance:none; -webkit-appearance:none; cursor:pointer; }
+    select:hover, select:focus { border-color:var(--red); }
+    .primary:disabled { opacity:.45; cursor:not-allowed; box-shadow:0 3px 0 #22221f; }
+    .yesno { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .yesno .opt { min-height:92px; font-size:1.25rem; }
+    .yesno .opt span { display:block; font-size:1.9rem; line-height:1.2; }
+    .loading { text-align:center; padding:18px 0 8px; }
+    .tree { width:84px; height:84px; margin:4px auto 10px; animation:bob 1s ease-in-out infinite; }
+    @keyframes bob { 50% { transform:translateY(-6px) rotate(-3deg); } }
+    .loading p { margin:0; }
+    .loading .muted { margin-top:6px; color:var(--muted); font-size:.9rem; }
+    .dots::after { content:""; animation:dots 1.2s steps(4) infinite; }
+    @keyframes dots { 0% { content:""; } 25% { content:"."; } 50% { content:".."; } 75% { content:"..."; } }
+    .paper { position:relative; margin:4px 0 18px; padding:18px 18px 14px 58px; background:#fffef7; border:1px solid var(--line); border-radius:12px; box-shadow:0 2px 0 #e6dccb; background-image:repeating-linear-gradient(transparent 0 33px,#d9e6f0 33px 34px); background-position:0 12px; }
+    .paper::before { content:""; position:absolute; top:0; bottom:0; left:34px; width:2px; background:#e8a3a8; }
+    .dear { margin:0; font:italic 700 1.3rem/34px Georgia,serif; color:var(--red-dark); }
+    .for { margin:0; font:italic 400 .98rem/34px Georgia,serif; color:var(--muted); }
+    .list { margin:0; padding:0; list-style:none; counter-reset:n; }
+    .list li { counter-increment:n; position:relative; font:400 1.05rem/34px Georgia,serif; color:var(--ink); }
+    .list li::before { content:counter(n) "."; position:absolute; left:-22px; width:18px; text-align:right; color:var(--red); font-weight:700; }
+    .sign { margin:0; text-align:right; font:italic 400 1rem/34px Georgia,serif; color:var(--muted); }
+    .nope { text-align:center; padding:8px 0 4px; }
+    .nope .big { font-size:3rem; line-height:1.1; }
+    .nope p { margin:8px 0 18px; line-height:1.5; color:#514b45; }
+    .primary { display:inline-flex; align-items:center; gap:8px; padding:13px 22px; border:2px solid #22221f; border-radius:999px; background:var(--red); color:#fff; font:700 1rem/1.2 system-ui,-apple-system,"Segoe UI",sans-serif; cursor:pointer; box-shadow:0 3px 0 #22221f; }
+    .primary:hover { background:#c52b36; }
+    .actions { text-align:center; }
+    .footnote { margin:16px 0 0; color:var(--muted); font-size:.82rem; text-align:center; }
+    @media (max-width:420px) { .paper { padding-left:54px; } .paper::before { left:32px; } }
+    @media (max-width:350px) { main { width:calc(100% - 20px); } .card { padding:18px 14px; } }
+    @media (prefers-reduced-motion:reduce) { .tree, .dots::after { animation:none; } }
+  </style>
+<style>body{padding-top:64px}.tdli-back{position:fixed;top:16px;left:16px;z-index:1000;display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border:2px solid #22221f;border-radius:999px;background:#fffaf0;color:#22221f;box-shadow:0 3px 0 #22221f;font:700 17px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}.tdli-back:hover{background:#eeff63}.tdli-back:focus-visible{outline:3px solid #075fc7;outline-offset:2px}</style>
+<script src="../assets/js/consent.js"></script>
+</head>
+<body>
+<a class="tdli-back" href="../index.html">← Dumb Little Internet</a>
+  <main>
+    <section class="card" aria-labelledby="page-title">
+      <p class="eyebrow">🎄 Stumped on your list?</p>
+      <h1 id="page-title">Christmas Wish List Generator</h1>
+      <p class="intro">Can’t think of what to ask for this holiday season? The elves are here to help.</p>
+
+      <section class="screen" id="s-age">
+        <p class="step-label">Question 1 of 2</p>
+        <h2 id="q-age" tabindex="-1">How old are you?</h2>
+        <div class="age-pick">
+          <label class="sr" for="age">Age range</label>
+          <select id="age"><option value="">Choose your age range</option></select>
+          <button class="primary" type="button" id="age-next" disabled>Next <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-santa" hidden>
+        <p class="step-label">Question 2 of 2</p>
+        <h2 id="q-santa" tabindex="-1">Do you believe in Santa?</h2>
+        <div class="yesno">
+          <button class="opt" type="button" id="yes"><span aria-hidden="true">🎅</span>Yes, obviously</button>
+          <button class="opt" type="button" id="no"><span aria-hidden="true">🤨</span>No</button>
+        </div>
+      </section>
+
+      <section class="screen loading" id="s-think" hidden aria-live="polite">
+        <svg class="tree" viewBox="0 0 84 84" aria-hidden="true"><path d="M42 6 62 34H50l16 22H18L34 34H22z" fill="#1f4d3a" stroke="#22221f" stroke-width="3" stroke-linejoin="round"/><rect x="37" y="56" width="10" height="14" fill="#8a5a2b" stroke="#22221f" stroke-width="3"/><circle cx="36" cy="40" r="3" fill="#b3202a"/><circle cx="48" cy="48" r="3" fill="#f4d58d"/><circle cx="32" cy="52" r="3" fill="#f4d58d"/><path d="m42 2 2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5z" fill="#f4d58d" stroke="#22221f" stroke-width="1.5"/></svg>
+        <h2 id="think-title" tabindex="-1" style="margin-bottom:4px">Brainstorming your list<span class="dots" aria-hidden="true"></span></h2>
+        <p class="muted" id="think-line">Checking it twice.</p>
+      </section>
+
+      <section class="screen" id="s-result" hidden>
+        <p class="step-label">The elves have spoken</p>
+        <h2 id="result-title" tabindex="-1">Your Christmas wish list</h2>
+        <div class="paper">
+          <p class="dear">Dear Santa,</p>
+          <p class="for" id="for-line"></p>
+          <ol class="list" id="list"></ol>
+          <p class="sign">Thank you, and goodnight.</p>
+        </div>
+        <div class="actions"><button class="primary" type="button" id="restart-1">Start over <span aria-hidden="true">↻</span></button></div>
+      </section>
+
+      <section class="screen" id="s-no" hidden>
+        <div class="nope">
+          <div class="big" aria-hidden="true">🪨</div>
+          <h2 id="no-title" tabindex="-1">Coal for you.</h2>
+          <p>Don’t believe in Santa? Then you’ll find a lump of coal under the tree this year.</p>
+          <button class="primary" type="button" id="change-mind">Fine, I believe <span aria-hidden="true">✨</span></button>
+        </div>
+      </section>
+
+      <p class="footnote" id="footnote">Pick your age range to begin.</p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var RANGES = ['0–10','10–20','20–30','30–40','40–50','50–60','60–70','70–80','80–90'];
+      var UNDERWEAR = 'Underwear';
+      // Hard-coded lists: the same age range always gets exactly the same list.
+      var LISTS = {
+        '0–10': ['A giant box of LEGO (for my parents to step on)','A stuffed dinosaur that roars at 6 a.m.','A toy truck that is much too loud','Play-Doh in every color, to be mixed into one color','A scooter, and a helmet I will refuse to wear'],
+        '10–20': ['A new video game I will finish in one weekend','Wireless earbuds (my third pair this year)','A hoodie, but the right kind of hoodie','A portable charger that survives until Friday','A skateboard and the confidence to use it'],
+        '20–30': [UNDERWEAR,'A pan that is not scratched yet','A phone charger that actually reaches the bed','A houseplant that is hard to kill, since I will test it','A grocery gift card, because food is expensive'],
+        '30–40': [UNDERWEAR,'A really good coffee maker, my one true love','Noise-cancelling headphones, for the children','A slow cooker, so dinner becomes morning me’s problem','One full night of sleep, gift-wrapped'],
+        '40–50': [UNDERWEAR,'A memory-foam pillow for my back’s many opinions','A cordless drill I will use twice','Walking shoes that are comfortable, not cool','Grill tools, so I can stand near the grill and look busy'],
+        '50–60': [UNDERWEAR,'Reading glasses, several pairs, for all the places I set them down','Slippers with real arch support','A heating pad, for everything','A book I will actually finish, someday'],
+        '60–70': [UNDERWEAR,'A heated blanket, set to “lava”','A large-print crossword book','Thermal socks, because my feet are always cold','A gift card to my favorite restaurant, and someone to take me'],
+        '70–80': [UNDERWEAR,'A cardigan with pockets for tissues and butterscotch','A tablet for video calls (and someone to fix the sound)','A 1000-piece jigsaw puzzle, with no help from the cat','A photo calendar of the grandkids, so I know what they look like'],
+        '80–90': [UNDERWEAR,'A warm throw blanket, for the many naps','A magnifying glass, for the fine print and the grandkids’ handwriting','A tin of my favorite candy, hidden from everyone','A visit from the family (the best gift, and also snacks)']
+      };
+      var THINK = ['Checking it twice.','Consulting the elves.','Naughty or nice? Nice, mostly.','Sharpening the pencils.','Asking the reindeer.'];
+      var $ = function (id) { return document.getElementById(id); };
+      var screens = ['s-age','s-santa','s-think','s-result','s-no'];
+      var age = null, timer = null;
+      var foot = { 's-age':'Choose your age range to begin.', 's-santa':'Almost there. One more question.', 's-think':'Please keep your hands inside the sleigh.', 's-result':'The elves will see you next Christmas.', 's-no':'Santa knows who you are.' };
+      var focusOf = { 's-age':'q-age', 's-santa':'q-santa', 's-think':'think-title', 's-result':'result-title', 's-no':'no-title' };
+
+      function show(id, focus) {
+        screens.forEach(function (s) { $(s).hidden = (s !== id); });
+        $('footnote').textContent = foot[id];
+        if (focus) $(focusOf[id]).focus({ preventScroll: true });
+      }
+      function reset() { clearTimeout(timer); age = null; sel.value = ''; next.disabled = true; show('s-age', true); }
+
+      var sel = $('age'), next = $('age-next');
+      RANGES.forEach(function (r) { var o = document.createElement('option'); o.value = r; o.textContent = r; sel.appendChild(o); });
+      sel.addEventListener('change', function () { next.disabled = !sel.value; });
+      next.addEventListener('click', function () { if (!sel.value) return; age = sel.value; show('s-santa', true); });
+
+      $('yes').addEventListener('click', function () {
+        show('s-think', true);
+        var i = 0; $('think-line').textContent = THINK[0];
+        var tick = setInterval(function () { i = (i + 1) % THINK.length; $('think-line').textContent = THINK[i]; }, 900);
+        timer = setTimeout(function () {
+          clearInterval(tick);
+          var list = $('list'); list.innerHTML = '';
+          LISTS[age].forEach(function (t) { var li = document.createElement('li'); li.textContent = t; list.appendChild(li); });
+          $('for-line').textContent = 'This is what I would like this holiday season:';
+          show('s-result', true);
+        }, 2800);
+      });
+      $('no').addEventListener('click', function () { show('s-no', true); });
+      $('change-mind').addEventListener('click', function () { show('s-santa', true); });
+      $('restart-1').addEventListener('click', reset);
+
+      window.tdliWishPayload = function () {
+        if ($('s-result').hidden) return 'Get your Christmas wish list first!';
+        var items = Array.prototype.map.call($('list').children, function (li, i) { return (i + 1) + '. ' + li.textContent; }).join('\n');
+        return { title: 'My Christmas wish list', text: 'My Christmas wish list (ages ' + age + '):\n' + items + '\nMake yours:' };
+      };
+    })();
+  </script>
+<script src="../assets/js/share.js"></script>
+<script>
+tdliShareRow({ anchor: document.querySelector('section.card'), vars: {bg:'#f4d58d',fg:'#1b3a2c',sh:'#0c1f17',st:'#0c1f17'}, getPayload: function () { return window.tdliWishPayload(); } });
+</script>
+<script src="../assets/js/more-games.js"></script>
+<script>
+tdliMoreGames({ current: "christmas-wish-list", gap: [104, 80], theme: {"label": "#f4d58d", "ink": "#fff6e6", "card": "#2a6048", "border": "rgba(255,255,255,.22)", "muted": "#bcd6c8"} });
+</script>
+</body>
+</html>
